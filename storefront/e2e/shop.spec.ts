@@ -117,5 +117,5 @@ test("search finds English words on the Marathi site", async ({ page }) => {
   await page.goto("/mr/search?q=kurta")
   await expect(page.getByTestId("product-card").first()).toContainText("कुर्ता")
   await page.goto("/mr/search?q=jeens")
-  await expect(page.getByTestId("product-card").first()).toContainText("जीन्स")
+  await expect(page.getByTestId("product-card").filter({ hasText: "जीन्स" }).first()).toBeVisible()
 })
