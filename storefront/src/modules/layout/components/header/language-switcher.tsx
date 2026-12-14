@@ -23,12 +23,12 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
   return (
     <details className={`group relative ${className}`}>
       <summary
-        className="flex h-10 cursor-pointer list-none items-center gap-1.5 px-1.5 text-sm text-ink hover:opacity-70 [&::-webkit-details-marker]:hidden"
+        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center gap-1.5 text-sm text-ink hover:opacity-70 small:h-10 small:w-auto small:px-1.5 [&::-webkit-details-marker]:hidden"
         data-testid="language-switcher"
       >
         <GlobeIcon size={20} />
-        <span className="sr-only">{t.common.language}: </span>
-        <span>{LOCALE_NAMES[locale]}</span>
+        <span className="sr-only">{t.common.language}: {LOCALE_NAMES[locale]}</span>
+        <span className="hidden small:inline" aria-hidden="true">{LOCALE_NAMES[locale]}</span>
       </summary>
       <ul className="absolute right-0 z-50 mt-1 w-40 overflow-hidden border border-line bg-white py-1 shadow-lg">
         {LOCALES.map((code) => (

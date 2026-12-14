@@ -202,7 +202,7 @@ export default function ProductView({
         )}
 
         {/* Buttons: inline on computers, fixed above the bottom bar on phones */}
-        <div className="fixed inset-x-0 bottom-14 z-30 border-t border-line bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] small:static small:border-0 small:p-0">
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-3 small:static small:border-0 small:p-0">
           <div className="flex gap-3">
             {added ? (
               <LocalizedClientLink href="/cart" prefetch={false} className="btn-accent flex-1" data-testid="go-to-bag">

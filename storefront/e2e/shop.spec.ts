@@ -119,3 +119,22 @@ test("search finds English words on the Marathi site", async ({ page }) => {
   await page.goto("/mr/search?q=jeens")
   await expect(page.getByTestId("product-card").filter({ hasText: "जीन्स" }).first()).toBeVisible()
 })
+
+test("mobile header fits cleanly and categories drawer opens full screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile layout check")
+  await page.goto("/en")
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  expect(overflow).toBe(false)
+
+  const logoBox = await page.getByTestId("nav-store-link").boundingBox()
+  expect(logoBox).not.toBeNull()
+  expect(logoBox!.height).toBeLessThan(32)
+
+  await page.getByTestId("mobile-menu-button").click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toBeVisible()
+  const navBox = await dialog.locator("nav").boundingBox()
+  expect(navBox).not.toBeNull()
+  expect(navBox!.height).toBeGreaterThan(400)
+  await expect(dialog.getByRole("link", { name: "Baggy Jeans" })).toBeVisible()
+})

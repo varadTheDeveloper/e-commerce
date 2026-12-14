@@ -23,7 +23,7 @@ export async function navCategories(locale: string): Promise<NavCategory[]> {
     }))
 }
 
-const iconLink = "flex h-10 w-10 items-center justify-center hover:opacity-70"
+const iconLink = "flex h-9 w-9 items-center justify-center hover:opacity-70 small:h-10 small:w-10"
 
 export default async function Header({ locale, t }: { locale: string; t: Dictionary }) {
   const categories = await navCategories(locale)
@@ -51,18 +51,18 @@ export default async function Header({ locale, t }: { locale: string; t: Diction
         </p>
       </div>
       <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
-        <div className="content-container grid h-14 grid-cols-[1fr_auto_1fr] items-center small:h-[72px]">
+        <div className="content-container grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-1 px-3 small:h-[72px] small:px-8">
           <div className="flex items-center">
-            <Suspense fallback={<div className="h-10 w-10 small:hidden" />}>
+            <Suspense fallback={<div className="h-9 w-9 small:hidden" />}>
               <MobileMenu categories={categories} />
             </Suspense>
             <LocalizedClientLink href="/search" className={iconLink} aria-label={t.common.search} data-testid="nav-search-link">
-              <SearchIcon size={22} />
+              <SearchIcon size={20} className="small:h-[22px] small:w-[22px]" />
             </LocalizedClientLink>
           </div>
           <Logo />
           <div className="flex items-center justify-end">
-            <Suspense fallback={<div className="h-10 w-16" />}>
+            <Suspense fallback={<div className="h-9 w-9 small:h-10 small:w-16" />}>
               <LanguageSwitcher />
             </Suspense>
             <WishlistLink className="hidden small:flex" />

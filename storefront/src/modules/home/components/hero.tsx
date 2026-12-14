@@ -42,11 +42,11 @@ export default function Hero({ t, streetwear, shirts }: { t: Dictionary; streetw
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-6 pb-8 text-center text-white small:hidden">
         <h1 className="heading-xl">{t.home.heroTitle}</h1>
         <p className="max-w-xs text-sm text-white/90">{t.home.heroSubtitle}</p>
-        <div className="pointer-events-auto mt-1 grid w-full max-w-xs grid-cols-2 gap-2">
-          <LocalizedClientLink href="/collections/new-arrivals" className="inline-flex h-11 items-center justify-center bg-white text-sm font-medium text-ink">
+        <div className="pointer-events-auto mt-1 grid w-full max-w-sm grid-cols-2 gap-2">
+          <LocalizedClientLink href="/collections/new-arrivals" className="inline-flex h-11 items-center justify-center bg-white px-2 text-[13px] font-medium text-ink">
             {t.home.heroCta}
           </LocalizedClientLink>
-          <LocalizedClientLink href="/categories/combos" className="inline-flex h-11 items-center justify-center border border-white bg-black/30 text-sm font-medium text-white">
+          <LocalizedClientLink href="/categories/combos" className="inline-flex h-11 items-center justify-center border border-white bg-black/35 px-2 text-[13px] font-medium text-white">
             {t.home2.shopShirts}
           </LocalizedClientLink>
         </div>

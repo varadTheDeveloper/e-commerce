@@ -26,7 +26,7 @@ export default function Footer({
   ]
 
   return (
-    <footer className="mt-20 bg-ink pb-20 text-white small:pb-0">
+    <footer className="mt-20 bg-ink pb-28 text-white small:pb-0">
       <div className="content-container grid grid-cols-2 gap-10 py-14 small:grid-cols-4">
         <div className="col-span-2 small:col-span-1">
           <p className="font-heading text-2xl uppercase tracking-[0.16em]">{BRAND.name}</p>

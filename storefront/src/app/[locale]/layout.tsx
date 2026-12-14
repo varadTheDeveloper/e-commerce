@@ -45,7 +45,7 @@ export default async function LocaleLayout(props: {
 
   return (
     <html lang={locale} data-mode="light" className={`${mukta.variable} ${tiro.variable}`}>
-      <body className="bg-cream font-sans text-ink antialiased">
+      <body className="overflow-x-clip bg-cream font-sans text-ink antialiased">
         <I18nProvider locale={locale} dictionary={getDictionary(locale)}>
           {props.children}
         </I18nProvider>

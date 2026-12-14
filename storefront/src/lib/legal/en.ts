@@ -168,7 +168,7 @@ const en: PolicyTexts = {
             "- Cashfree Payments (online payments & refunds)",
             "- Shiprocket and its courier partners (delivery and return pickup)",
             "- Message Central (SMS) and Resend (email)",
-            "- Amazon Web Services (where our website and data are hosted)",
+            "- Google Cloud (where our website and data are hosted)",
             "We may also share data when the law requires it.",
           ],
         },
