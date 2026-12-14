@@ -36,15 +36,15 @@ if (isProduction && process.env.SMS_PROVIDER === 'messagecentral') {
   }
 }
 
-// Online payments (Razorpay): see docs/SETUP-PAYMENTS.md
+// Online payments (Cashfree Payments v3): see docs/SETUP-PAYMENTS.md
 if (isProduction) {
-  for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET'] as const) {
+  for (const name of ['CASHFREE_APP_ID', 'CASHFREE_SECRET_KEY'] as const) {
     if (!process.env[name]) {
       throw new Error(`${name} must be set in production`)
     }
   }
-  if (process.env.RAZORPAY_API_BASE) {
-    throw new Error('RAZORPAY_API_BASE is for tests only; leave it empty in production')
+  if (process.env.CASHFREE_API_BASE) {
+    throw new Error('CASHFREE_API_BASE is for tests only; leave it empty in production')
   }
 }
 
@@ -170,13 +170,14 @@ module.exports = defineConfig({
       options: {
         providers: [
           {
-            resolve: './src/modules/razorpay',
-            id: 'razorpay',
+            resolve: './src/modules/cashfree',
+            id: 'cashfree',
             options: {
-              keyId: process.env.RAZORPAY_KEY_ID,
-              keySecret: process.env.RAZORPAY_KEY_SECRET,
-              webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
-              apiBaseUrl: process.env.RAZORPAY_API_BASE,
+              appId: process.env.CASHFREE_APP_ID,
+              secretKey: process.env.CASHFREE_SECRET_KEY,
+              env: process.env.CASHFREE_ENV === 'production' || isProduction ? 'production' : 'sandbox',
+              storefrontUrl: process.env.STOREFRONT_URL,
+              apiBaseUrl: process.env.CASHFREE_API_BASE,
             },
           },
           {

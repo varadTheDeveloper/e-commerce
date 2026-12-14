@@ -1,29 +1,31 @@
-// Seller details printed on GST invoices. PLACEHOLDERS: the client must give
-// the real legal name, address and GSTIN before launch (the GSTIN is public
-// information, so it may live in this public repository).
+// Seller details printed on GST invoices and used for Shiprocket pickup / returns.
+// Registered under GSTIN 27BPRPJ3545N1Z6 (Siddhivinayak Wholesale Kapad Kendra).
 
 export const SELLER = {
-  /** Shop name in emails and SMS (same STORE_NAME the seed uses; placeholder until the brand is named) */
-  brandName: process.env.STORE_NAME || "Vastra",
-  legalName: "Vastra Clothing (placeholder)",
-  address: ["Shop address line 1", "Jalna, Maharashtra 431203"],
-  gstin: "27AAAAA0000A1Z5",
+  /** Brand name shown in emails, SMS and storefront */
+  brandName: process.env.STORE_NAME || "Brother Men's Hub",
+  legalName: "Siddhivinayak Wholesale Kapad Kendra (Prop. Mahesh Jandhe)",
+  address: [
+    "Plot No. 29A, Rana Complex, Jawahar Vasti Marg",
+    "Chhatrapati Sambhajinagar, Maharashtra 431001",
+  ],
+  gstin: "27BPRPJ3545N1Z6",
   /** GST state code of the seller (27 = Maharashtra) */
   stateCode: "27",
   state: "Maharashtra",
-  email: "support@example.com",
-  /** Pickup address as named in the Shiprocket panel (Settings → Pickup addresses), and its pincode */
+  email: "jmventures.pvt@gmail.com",
+  /** Pickup address as named in the Shiprocket panel (Settings -> Pickup addresses), and its pincode */
   pickupLocation: "Primary",
-  pickupPincode: "431203",
-  /** Where returned items are sent (usually the same place as the pickup address) */
+  pickupPincode: "431001",
+  /** Retail store & dispatch/returns hub */
   warehouse: {
-    name: "Vastra Warehouse",
-    address: "Shop address line 1",
-    city: "Jalna",
+    name: "Brother Men's Hub",
+    address: "Galli Number 11, Pundlik Nagar, Opp. Sewa Biryani",
+    city: "Chhatrapati Sambhajinagar",
     state: "Maharashtra",
-    pincode: "431203",
-    phone: "9000000000",
+    pincode: "431001",
+    phone: "8010398886",
   },
-  /** Invoice numbers look like VS/2026-27/000123 (max 16 characters) */
-  invoicePrefix: "VS",
+  /** Invoice numbers look like BMH/2026-27/000123 (max 16 characters) */
+  invoicePrefix: "BMH",
 } as const

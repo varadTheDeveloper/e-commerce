@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND } from "@config/brand"
 import { addToCart } from "@lib/data/cart"
 import { format } from "@lib/i18n"
 import { colourHex, colourName } from "@lib/i18n/colours"
@@ -187,6 +188,16 @@ export default function ProductView({
                 </p>
               )}
             </div>
+            <a
+              href={`https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
+                `Hi ${BRAND.name}, please help me choose the right size for: ${product.title ?? ""}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block text-xs text-muted underline underline-offset-4 hover:text-ink"
+            >
+              {t.product.whatsappSizeHelp}
+            </a>
           </fieldset>
         )}
 

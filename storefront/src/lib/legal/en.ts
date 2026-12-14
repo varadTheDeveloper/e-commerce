@@ -29,22 +29,23 @@ const en: PolicyTexts = {
     about: {
       title: "About us",
       description: "Who we are and how we make our clothes.",
-      intro: "{brand} makes comfortable, well-made clothing for every day and every festival, designed and made in India.",
+      intro: "{brand} brings everyday streetwear, shirts, baggy denim, winterwear, ethnic wear, and footwear for men across India at honest prices.",
       sections: [
         {
           heading: "Who we are",
           body: [
-            "{brand} is a brand of {legalName}, {address}.",
-            "We sell only our own products on this website. Every piece is checked before it is packed.",
+            "{brand} (brothermenshub.in) is operated by {legalName}, registered at {address} (GSTIN: {gstin}).",
+            "Retail Store & Dispatch Hub: {storeAddress}.",
+            "Every garment and footwear piece is quality-checked at our hub before packing and dispatch.",
           ],
         },
         {
           heading: "Our promise",
           body: [
-            "- Clear prices: the price you see includes GST.",
-            "- Free delivery on orders of ₹{freeFrom} and above.",
-            "- Easy returns and size exchange within {returnDays} days of delivery.",
-            "- Cash on delivery for orders up to ₹{codMax}.",
+            "- Transparent pricing: every price shown includes GST.",
+            "- Free delivery across India on orders of ₹{freeFrom} and above.",
+            "- {returnDays}-day size exchange (free at our Chhatrapati Sambhajinagar store, or via courier across India) and instant replacement/refund for damaged or wrong items.",
+            "- Cash on delivery available across India for orders up to ₹{codMax}.",
           ],
         },
       ],
@@ -59,8 +60,13 @@ const en: PolicyTexts = {
           body: ["Email: {email}", "Phone: {phone}", "Hours: {days}, {hoursFrom} to {hoursTo}"],
         },
         {
-          heading: "Seller",
-          body: ["{legalName}", "{address}", "GSTIN: {gstin}"],
+          heading: "Registered Seller & Retail Store",
+          body: [
+            "Legal / Trade Name: {legalName}",
+            "Registered Office: {address}",
+            "Retail Store & Dispatch Hub: {storeAddress}",
+            "GSTIN: {gstin}",
+          ],
         },
         {
           heading: "Complaints",
@@ -106,32 +112,29 @@ const en: PolicyTexts = {
       description: "How to return an item or exchange it for another size.",
       sections: [
         {
-          heading: "Within {returnDays} days",
+          heading: "Within {returnDays} days — Size exchange",
           body: [
-            "You can return an item, or exchange it for another size, within {returnDays} days of delivery. Go to My orders, open the order and choose Return or exchange.",
-            "The item must be unused and unwashed, with its tags. Some items (for example innerwear) cannot be returned; the product page and the return form say so.",
+            "You can request a size exchange within {returnDays} days of delivery. Go to My orders, open the order and choose Return or exchange.",
+            "The item must be unused, unwashed, and in its original packaging with all tags intact. Each item can be exchanged once.",
+            "- At our Chhatrapati Sambhajinagar store ({storeAddress}): Free instant size exchange.",
+            "- By courier (Maharashtra): ₹{exchangeFeeMh} pickup and redelivery fee.",
+            "- By courier (Rest of India): ₹{exchangeFeeIndia} pickup and redelivery fee.",
+            "Once your returned item passes quality check at our hub, we dispatch the replacement size. If your requested size is out of stock, we issue 100% Store Credit (valid for 6 months) so you can choose any other product on {brand}.",
           ],
         },
         {
-          heading: "Free pickup",
-          body: ["After we approve your request, a courier collects the item from your delivery address. Pickup is free."],
-        },
-        {
-          heading: "Damaged or wrong item",
-          body: ["If an item arrives damaged or is not what you ordered, choose that reason and add a photo. We check it and arrange the pickup."],
+          heading: "Damaged or wrong item (Free replacement or refund)",
+          body: [
+            "If an item arrives damaged, defective, or different from what you ordered, raise a request within 48 hours of delivery with a clear photo and an uncut 360-degree unboxing video from opening the sealed parcel.",
+            "Reverse pickup is 100% free, and you can choose either a free replacement or a full refund.",
+          ],
         },
         {
           heading: "Refunds",
           body: [
-            "- Paid online: the refund goes back to the card, UPI or bank you paid with, usually within 5–7 working days after we receive the item.",
-            "- Cash on delivery: we send the refund to the UPI ID or bank account you give in the return form, usually within 5–7 working days after we receive the item.",
-            "The delivery charge is not refunded.",
-          ],
-        },
-        {
-          heading: "Size exchange",
-          body: [
-            "You can exchange for another size of the same product and colour, if it is in stock. We keep the new size for you when we approve the request and send it once the old one is back. There is no extra charge. Each item can be exchanged once.",
+            "- Paid online (Cashfree Payments): refunded to your original UPI, card, or bank account within 5–7 working days after we receive and verify the item.",
+            "- Cash on delivery: refunded to the UPI ID or bank account you provide in the return form within 5–7 working days after quality check.",
+            "Delivery and COD charges are non-refundable unless the item arrived damaged or wrong.",
           ],
         },
       ],
@@ -149,7 +152,7 @@ const en: PolicyTexts = {
             "- Your name, and email if you give it.",
             "- Delivery addresses and your orders.",
             "- For returns: the reason, any photos you add, and (for cash orders) the UPI ID or bank account for your refund.",
-            "We do not see or store your card or UPI PIN details: online payments are handled by Razorpay.",
+            "We do not see or store your card or UPI PIN details: online payments are handled securely by Cashfree Payments.",
           ],
         },
         {
@@ -162,7 +165,7 @@ const en: PolicyTexts = {
           heading: "Who we share it with",
           body: [
             "Only what each one needs to do its job for us:",
-            "- Razorpay (online payments)",
+            "- Cashfree Payments (online payments & refunds)",
             "- Shiprocket and its courier partners (delivery and return pickup)",
             "- Message Central (SMS) and Resend (email)",
             "- Amazon Web Services (where our website and data are hosted)",
@@ -219,7 +222,7 @@ const en: PolicyTexts = {
         },
         {
           heading: "Payment",
-          body: ["You can pay online through Razorpay or by cash on delivery (see the Shipping policy)."],
+          body: ["You can pay online through Cashfree Payments (UPI, cards, net banking) or by cash on delivery (see the Shipping policy)."],
         },
         {
           heading: "Delivery, cancellation and returns",
@@ -270,7 +273,7 @@ const en: PolicyTexts = {
         { heading: "Can I pay cash on delivery?", body: ["Yes, for orders up to ₹{codMax} where the courier can collect cash."] },
         { heading: "How do I track my order?", body: ["Log in and open My orders. You also get an email (and SMS) at each step."] },
         { heading: "Can I cancel my order?", body: ["Yes, from My orders, until it is shipped."] },
-        { heading: "How do returns and exchanges work?", body: ["Within {returnDays} days of delivery, open the order under My orders and choose Return or exchange. A courier picks the item up for free."] },
+        { heading: "How do returns and exchanges work?", body: ["Within {returnDays} days of delivery, open the order under My orders to request a size exchange (free at our Chhatrapati Sambhajinagar store, ₹{exchangeFeeMh} courier in Maharashtra, ₹{exchangeFeeIndia} Pan-India; Store Credit if size is sold out). Damaged or wrong items get free pickup and full refund/replacement with an unboxing video."] },
         { heading: "When do I get my refund?", body: ["Usually within 5–7 working days after we receive the returned item."] },
       ],
     },

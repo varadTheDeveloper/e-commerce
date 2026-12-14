@@ -4,7 +4,7 @@ checkEnvVariables()
 
 /**
  * Security headers on every page. No full Content-Security-Policy yet: Next.js
- * pages need inline scripts, and Razorpay's checkout loads its own scripts and frames.
+ * pages need inline scripts, and Cashfree's checkout loads its own SDK and modal frames.
  */
 const securityHeaders = [
   // No other site may show our pages in a frame (stops clickjacking)
@@ -12,8 +12,8 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Payment is used by Razorpay's window on our pages
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\")" },
+  // Payment is used by Cashfree's checkout SDK on our pages
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://sdk.cashfree.com\" \"https://api.cashfree.com\" \"https://sandbox.cashfree.com\")" },
   // Browsers only ever use HTTPS for the shop (ignored on plain-HTTP localhost)
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ]

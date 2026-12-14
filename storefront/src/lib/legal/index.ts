@@ -18,6 +18,7 @@ export function getPolicy(locale: Locale, slug: PolicySlug) {
     brand: BRAND.name,
     legalName: SELLER.legalName,
     address: SELLER.address,
+    storeAddress: SELLER.storeAddress,
     city: SELLER.city,
     gstin: SELLER.gstin,
     email: SELLER.email,
@@ -32,6 +33,8 @@ export function getPolicy(locale: Locale, slug: PolicySlug) {
     fee: BRAND.shippingFee,
     codMax: BRAND.codMaxOrder.toLocaleString("en-IN"),
     returnDays: BRAND.returnDays,
+    exchangeFeeMh: BRAND.exchangeFeeMaharashtra,
+    exchangeFeeIndia: BRAND.exchangeFeePanIndia,
   }
   const fill = (s: string) => format(s, values)
   const page: PolicyPage = texts.pages[slug]

@@ -1,6 +1,7 @@
 "use client"
 
 import { BRAND } from "@config/brand"
+import { SELLER } from "@config/seller"
 import {
   CheckoutError,
   confirmCodAndPlaceOrder,
@@ -43,11 +44,11 @@ function sameAddress(a: HttpTypes.StoreCustomerAddress, b?: HttpTypes.StoreCartA
   return !!b && a.address_1 === b.address_1 && a.postal_code === b.postal_code && a.phone === b.phone && a.first_name === b.first_name
 }
 
-function loadRazorpay(): Promise<boolean> {
-  if ((window as any).Razorpay) return Promise.resolve(true)
+function loadCashfree(): Promise<boolean> {
+  if ((window as any).Cashfree) return Promise.resolve(true)
   return new Promise((resolve) => {
     const script = document.createElement("script")
-    script.src = "https://checkout.razorpay.com/v1/checkout.js"
+    script.src = "https://sdk.cashfree.com/js/v3/cashfree.js"
     script.onload = () => resolve(true)
     script.onerror = () => resolve(false)
     document.body.appendChild(script)
@@ -100,6 +101,24 @@ export default function CheckoutView({ cart, customer, settings, details, estima
   }, [customer, shipping, router])
 
 
+  // If a redirect-based Cashfree payment returned with ?cf_order_id=..., verify & complete automatically
+  const handledReturn = useRef(false)
+  useEffect(() => {
+    if (handledReturn.current || typeof window === "undefined") return
+    const params = new URLSearchParams(window.location.search)
+    if (!params.get("cf_order_id")) return
+    handledReturn.current = true
+    start(async () => {
+      setStatus(c.placing)
+      const placed = await placeOrder("online")
+      if (placed.ok) router.push(`/${locale}/order/${placed.orderId}/confirmed`)
+      else {
+        setStatus(null)
+        setNotice(c.paymentCancelled)
+      }
+    })
+  }, [c.paymentCancelled, c.placing, locale, router])
+
   const fail = (res: { error: CheckoutError; items?: string[] }) => {
     setStatus(null)
     setError({ code: res.error, items: res.items })
@@ -125,36 +144,31 @@ export default function CheckoutView({ cart, customer, settings, details, estima
     start(async () => {
       const res = await startOnlinePayment()
       if (!res.ok) return fail(res)
-      if (!(await loadRazorpay())) return fail({ error: "payment_unavailable" })
-      const Razorpay = (window as any).Razorpay
-      const checkout = new Razorpay({
-        key: res.keyId,
-        order_id: res.orderId,
-        amount: res.amount,
-        currency: "INR",
-        name: BRAND.name,
-        prefill: { name: res.name, contact: res.phone, email: res.email },
-        theme: { color: "#7a1f2b" },
-        handler: () => {
-          setStatus(c.placing)
-          start(async () => {
-            const placed = await placeOrder("online")
-            if (placed.ok) done(placed.orderId)
-            else fail(placed)
-          })
-        },
-        modal: {
-          ondismiss: () => {
-            setStatus(null)
-            setNotice(c.paymentCancelled)
-          },
-        },
-      })
-      checkout.on("payment.failed", () => {
+      if (!(await loadCashfree())) return fail({ error: "payment_unavailable" })
+      const Cashfree = (window as any).Cashfree
+      try {
+        const cashfree = Cashfree({ mode: res.mode })
         setStatus(null)
-      })
-      setStatus(null)
-      checkout.open()
+        const result = await cashfree.checkout({
+          paymentSessionId: res.paymentSessionId,
+          redirectTarget: "_modal",
+        })
+        if (result?.error) {
+          setStatus(null)
+          setNotice(c.paymentCancelled)
+          return
+        }
+        setStatus(c.placing)
+        const placed = await placeOrder("online")
+        if (placed.ok) done(placed.orderId)
+        else if (placed.error === "payment_not_received") {
+          setStatus(null)
+          setNotice(c.paymentCancelled)
+        } else fail(placed)
+      } catch {
+        setStatus(null)
+        setNotice(c.paymentCancelled)
+      }
     })
   }
 
@@ -417,6 +431,10 @@ export default function CheckoutView({ cart, customer, settings, details, estima
             {totals.discount > 0 && (
               <p className="mt-3 bg-brand-50 px-3 py-2 text-[13px] text-saving">{format(t.bag.youSave, { amount: formatINR(totals.discount) })}</p>
             )}
+            <p className="mt-4 border-t border-line pt-3 text-[12px] leading-relaxed text-muted">
+              {BRAND.returnDays}-day size exchange (Free at our Chhatrapati Sambhajinagar store · ₹{BRAND.exchangeFeeMaharashtra} MH / ₹{BRAND.exchangeFeePanIndia} Pan-India courier). Damaged/wrong items replaced or refunded free with unboxing video.
+            </p>
+            <p className="mt-1 text-[11px] text-muted">{SELLER.tradeName} · GSTIN {SELLER.gstin}</p>
           </div>
         </aside>
       </div>

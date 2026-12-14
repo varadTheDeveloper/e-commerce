@@ -17,8 +17,9 @@ test("legal pages: all pages in every language, details filled in", async ({ pag
     }
   }
   await page.goto("/en/grievance")
-  await expect(page.getByTestId("policy-draft")).toContainText("Draft for testing")
+  await expect(page.getByTestId("policy-draft")).toHaveCount(0)
   await expect(page.getByTestId("policy-grievance")).toContainText("within 48 hours")
+  await expect(page.getByTestId("policy-grievance")).toContainText("Mahesh Jandhe")
   await page.goto("/en/shipping")
   await expect(page.getByTestId("policy-shipping")).toContainText("₹999")
 })

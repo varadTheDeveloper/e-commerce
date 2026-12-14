@@ -14,7 +14,8 @@ module.exports = {
   },
   testEnvironment: "node",
   moduleFileExtensions: ["js", "ts", "json"],
-  modulePathIgnorePatterns: ["dist/", "<rootDir>/.medusa/"],
+  modulePathIgnorePatterns: ["dist/", "<rootDir>/.medusa/", "\\.medusa"],
+  testPathIgnorePatterns: ["/node_modules/", "[/\\\\]\\.medusa[/\\\\]"],
   setupFiles: ["./integration-tests/setup.js"],
 };
 
