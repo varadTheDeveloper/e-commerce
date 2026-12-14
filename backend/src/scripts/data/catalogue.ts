@@ -95,7 +95,7 @@ export const PRODUCTS: ProductDef[] = [
     },
     material: { en: "100% Combed Cotton", hi: "100% कॉम्ब्ड कॉटन", mr: "100% कॉम्ब्ड कॉटन" },
     metadata: { fabric: "cotton", fit: "relaxed", size_chart: "men-top", care: "machine-cold", country_of_origin: "IN", hsn: "6109" },
-    stock: { "M/white": 4 },
+    stock: { "XL/black": 0, "M/white": 3 },
     badge: "bestseller",
   },
   {

@@ -47,7 +47,7 @@ export default function ReelsStrip({
                 sizes="(max-width: 1024px) 55vw, 18vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
               <a
                 href={reel.reelUrl}
                 target="_blank"

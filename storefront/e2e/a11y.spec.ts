@@ -10,7 +10,7 @@ async function check(page: Page, name: string) {
   expect(summary, `${name}\n${summary.join("\n")}`).toEqual([])
 }
 
-const PUBLIC = ["/mr", "/hi/store", "/en/products/cotton-straight-kurta", "/mr/search?q=kurta", "/mr/cart", "/mr/account", "/en/privacy", "/mr/faq"]
+const PUBLIC = ["/mr", "/hi/store", "/en/products/festive-kurta-pajama-set", "/mr/search?q=kurta", "/mr/cart", "/mr/account", "/en/privacy", "/mr/faq"]
 
 for (const path of PUBLIC) {
   test(`a11y: ${path}`, async ({ page }) => {
@@ -40,9 +40,9 @@ test("keyboard only: choose a size, log in at checkout and place a cash order", 
     await page.getByTestId(testId).focus()
     await page.keyboard.press(key)
   }
-  await page.goto("/en/products/cotton-straight-kurta")
+  await page.goto("/en/products/festive-kurta-pajama-set")
   await press("colour-maroon")
-  await press("size-L")
+  await press("size-40")
   await press("add-product-button")
   await press("go-to-bag")
   await expect(page.getByTestId("bag-item")).toHaveCount(1)

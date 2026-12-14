@@ -1,6 +1,7 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createOrderFulfillmentWorkflow } from "@medusajs/medusa/core-flows"
+import { SELLER } from "../../src/config/seller"
 import { shopHelpers, waitFor } from "./helpers"
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { startFakeShiprocket, EMAIL, PASSWORD } = require("../fake-shiprocket")
@@ -55,7 +56,7 @@ medusaIntegrationTestRunner({
 
       // Placed (Marathi by default): customer email, shop alert, SMS with the registered template
       const placed = await waitFor(async () => emailsTo("asha@example.com")[0])
-      expect(placed.subject).toBe(`ऑर्डर #${number} नोंदवली – Vastra`)
+      expect(placed.subject).toBe(`ऑर्डर #${number} नोंदवली – ${SELLER.brandName}`)
       expect(placed.text).toContain(`https://shop.example.com/mr/account/orders/details/${order.id}`)
       expect(placed.html).toContain("रोख किंवा UPI")
       const alert = await waitFor(async () => emailsTo("shop@example.com")[0])
@@ -63,7 +64,7 @@ medusaIntegrationTestRunner({
       const sms = await waitFor(async () => messaging.state.sms.find((s: any) => s.templateId === "T-PLACED-MR"))
       expect(sms).toMatchObject({ mobileNumber: phone, senderId: "VASTRA", entityId: "1101000000000000001", messageType: "TRANSACTION" })
       expect(sms.message).toBe(
-        `तुमची Vastra ऑर्डर #${number} (Rs.${order.total}) नोंदवली आहे. तपशील: https://shop.example.com/mr/account/orders/details/${order.id}`
+        `तुमची ${SELLER.brandName} ऑर्डर #${number} (Rs.${order.total}) नोंदवली आहे. तपशील: https://shop.example.com/mr/account/orders/details/${order.id}`
       )
 
       // Shipped: email with the tracking link; no SMS because "shipped.mr" is not registered
@@ -92,7 +93,7 @@ medusaIntegrationTestRunner({
       const { order, customer } = await shop.placeCodOrder(shop.cheap, 1, { email: "ravi@example.com", locale: "hi-IN" })
       await api.post(`/store/orders/${order.id}/cancel`, { reason: "changed_mind" }, { headers: customer })
       const email = await waitFor(async () => emailsTo("ravi@example.com").find((e: any) => e.subject.includes("रद्द")))
-      expect(email.subject).toBe(`ऑर्डर #${order.display_id} रद्द हो गया – Vastra`)
+      expect(email.subject).toBe(`ऑर्डर #${order.display_id} रद्द हो गया – ${SELLER.brandName}`)
       expect(email.text).toContain("आपको कुछ भी भुगतान नहीं करना है")
       expect(email.text).toContain("/hi/account/orders/details/")
     })

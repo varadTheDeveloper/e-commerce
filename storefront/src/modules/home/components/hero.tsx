@@ -29,7 +29,7 @@ export default function Hero({ t, streetwear, shirts }: { t: Dictionary; streetw
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover transition-transform duration-[1.2s] group-hover:scale-[1.02]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 hidden flex-col items-center gap-4 p-10 text-center text-white small:flex">
               <span className="font-heading text-5xl">{label}</span>
               <span className="border-b border-white pb-1 text-sm tracking-wide">{cta}</span>

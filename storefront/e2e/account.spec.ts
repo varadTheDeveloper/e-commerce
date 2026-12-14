@@ -67,25 +67,25 @@ test("addresses: add an Indian address and see it listed", async ({ page }) => {
 })
 
 test("bag: change quantity, totals follow, remove empties the bag", async ({ page }) => {
-  await page.goto("/en/products/cotton-straight-kurta")
+  await page.goto("/en/products/festive-kurta-pajama-set")
   await page.getByTestId("colour-maroon").click()
-  await page.getByTestId("size-L").click()
+  await page.getByTestId("size-40").click()
   await page.getByTestId("add-product-button").click()
   await page.getByTestId("go-to-bag").click()
 
   await expect(page.getByTestId("bag-item")).toHaveCount(1)
-  await expect(page.getByTestId("bag-total")).toHaveText("₹899")
+  await expect(page.getByTestId("bag-total")).toHaveText("₹549")
   await page.getByTestId("bag-item-increase").click()
   await expect(page.getByTestId("bag-item-qty")).toHaveText("2")
-  await expect(page.getByTestId("bag-total")).toHaveText("₹1,798")
-  await expect(page.getByTestId("bag-summary")).toContainText("₹2,998") // MRP 2 × 1,499
+  await expect(page.getByTestId("bag-total")).toHaveText("₹1,098")
+  await expect(page.getByTestId("bag-summary")).toContainText("₹2,198") // MRP 2 × 1,099
 
   await page.getByTestId("bag-item-remove").click()
   await expect(page.getByTestId("empty-cart-message")).toBeVisible()
 })
 
 test("wishlist: hearts saved before login move into the account", async ({ page }) => {
-  await page.goto("/en/categories/men-jeans")
+  await page.goto("/en/categories/jeans")
   await page.getByTestId("product-card").first().getByTestId("wishlist-toggle").click()
   await signUp(page, "Meera")
   await page.goto("/en/wishlist")

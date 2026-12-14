@@ -30,8 +30,8 @@ test("legal pages: linked from the footer and the product page", async ({ page }
   await expect(page).toHaveURL(/\/en\/privacy$/)
   await expect(page.locator("h1")).toHaveText("Privacy policy")
 
-  await page.goto("/mr/products/cotton-straight-kurta")
-  await page.getByText("रिटर्न आणि बदल").first().click()
+  await page.goto("/mr/products/festive-kurta-pajama-set")
+  await page.getByText("एक्सचेंज आणि रिटर्न").first().click()
   await page.getByTestId("returns-policy-link").click()
   await expect(page).toHaveURL(/\/mr\/returns-policy$/)
   await expect(page.locator("h1")).toHaveText("रिटर्न आणि बदल धोरण")

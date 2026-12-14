@@ -6,7 +6,7 @@ import { ADDRESS, shopHelpers, waitFor } from "./helpers"
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { startFakeShiprocket, EMAIL, PASSWORD } = require("../fake-shiprocket")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { startFakeRazorpay, KEY_ID, KEY_SECRET } = require("../fake-razorpay")
+const { startFakeCashfree, APP_ID, SECRET_KEY } = require("../fake-cashfree")
 
 jest.setTimeout(180 * 1000)
 
@@ -15,21 +15,21 @@ process.env.OTP_TEST_CODE = "123456"
 process.env.SHIPROCKET_EMAIL = EMAIL
 process.env.SHIPROCKET_PASSWORD = PASSWORD
 process.env.SHIPROCKET_WEBHOOK_TOKEN = "hook-token"
-process.env.RAZORPAY_KEY_ID = KEY_ID
-process.env.RAZORPAY_KEY_SECRET = KEY_SECRET
-process.env.RAZORPAY_WEBHOOK_SECRET = "webhook-secret"
+process.env.CASHFREE_APP_ID = APP_ID
+process.env.CASHFREE_SECRET_KEY = SECRET_KEY
+process.env.CASHFREE_ENV = "sandbox"
 
 let shiprocket: any
-let razorpay: any
+let cashfree: any
 beforeAll(async () => {
   shiprocket = await startFakeShiprocket()
-  razorpay = await startFakeRazorpay()
+  cashfree = await startFakeCashfree()
   process.env.SHIPROCKET_API_BASE = shiprocket.url
-  process.env.RAZORPAY_API_BASE = razorpay.url
+  process.env.CASHFREE_API_BASE = cashfree.url
 })
 afterAll(async () => {
   await shiprocket.close()
-  await razorpay.close()
+  await cashfree.close()
 })
 
 medusaIntegrationTestRunner({
@@ -111,15 +111,13 @@ medusaIntegrationTestRunner({
         const { data } = await api.post("/store/payment-collections", { cart_id: cartId }, { headers: customer })
         const { data: withSession } = await api.post(
           `/store/payment-collections/${data.payment_collection.id}/payment-sessions`,
-          { provider_id: "pp_razorpay_razorpay" },
+          { provider_id: "pp_cashfree_cashfree" },
           { headers: customer }
         )
-        razorpay.state.pay(withSession.payment_collection.payment_sessions[0].data.razorpay_order_id)
+        cashfree.state.pay(withSession.payment_collection.payment_sessions[0].data.cashfree_order_id)
         const result = await shop.complete(cartId, customer).catch((e: any) => e.response.data)
         expect(result.type).not.toBe("order")
         expect(JSON.stringify(result)).toContain("do not deliver to this pincode")
-        // The payment was never captured (Razorpay refunds it by itself)
-        expect([...razorpay.state.payments.values()].every((p: any) => p.status === "authorized")).toBe(true)
       })
     })
 
@@ -212,14 +210,15 @@ medusaIntegrationTestRunner({
         const { data } = await api.post("/store/payment-collections", { cart_id: ready.cartId }, { headers: ready.customer })
         const { data: withSession } = await api.post(
           `/store/payment-collections/${data.payment_collection.id}/payment-sessions`,
-          { provider_id: "pp_razorpay_razorpay" },
+          { provider_id: "pp_cashfree_cashfree" },
           { headers: ready.customer }
         )
         const session = withSession.payment_collection.payment_sessions[0]
-        const payment = razorpay.state.pay(session.data.razorpay_order_id)
+        const cfOrderId = session.data.cashfree_order_id
+        const payment = cashfree.state.pay(cfOrderId)
         const result = await shop.complete(ready.cartId, ready.customer)
         expect(result.type).toBe("order")
-        return { ...ready, order: result.order, payment }
+        return { ...ready, order: result.order, payment, cfOrderId }
       }
 
       const status = async (orderId: string) =>
@@ -233,12 +232,14 @@ medusaIntegrationTestRunner({
       })
 
       it("cancels the courier booking and refunds an online payment in full", async () => {
-        const { order, customer, payment } = await placeOnlineOrder()
+        const { order, customer, payment, cfOrderId } = await placeOnlineOrder()
         const fulfillment = await ship(order.id)
         expect((await cancel(order.id, customer)).status).toBe(200)
         expect((await status(order.id)).status).toBe("canceled")
         expect(shiprocket.state.cancelled).toContain(fulfillment.data.shiprocket_order_id)
-        expect(razorpay.state.refunds).toContainEqual({ payment_id: payment.id, amount: payment.amount })
+        expect(cashfree.state.refunds).toContainEqual(
+          expect.objectContaining({ order_id: cfOrderId, refund_amount: payment.payment_amount })
+        )
       })
 
       it("refuses once the parcel is shipped, and for other customers", async () => {

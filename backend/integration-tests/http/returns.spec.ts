@@ -5,7 +5,7 @@ import { shipOrder, shopHelpers, waitFor } from "./helpers"
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { startFakeShiprocket, EMAIL, PASSWORD } = require("../fake-shiprocket")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { startFakeRazorpay, KEY_ID, KEY_SECRET } = require("../fake-razorpay")
+const { startFakeCashfree, APP_ID, SECRET_KEY } = require("../fake-cashfree")
 
 jest.setTimeout(240 * 1000)
 
@@ -14,21 +14,21 @@ process.env.OTP_TEST_CODE = "123456"
 process.env.SHIPROCKET_EMAIL = EMAIL
 process.env.SHIPROCKET_PASSWORD = PASSWORD
 process.env.SHIPROCKET_WEBHOOK_TOKEN = "hook-token"
-process.env.RAZORPAY_KEY_ID = KEY_ID
-process.env.RAZORPAY_KEY_SECRET = KEY_SECRET
-process.env.RAZORPAY_WEBHOOK_SECRET = "webhook-secret"
+process.env.CASHFREE_APP_ID = APP_ID
+process.env.CASHFREE_SECRET_KEY = SECRET_KEY
+process.env.CASHFREE_ENV = "sandbox"
 
 let shiprocket: any
-let razorpay: any
+let cashfree: any
 beforeAll(async () => {
   shiprocket = await startFakeShiprocket()
-  razorpay = await startFakeRazorpay()
+  cashfree = await startFakeCashfree()
   process.env.SHIPROCKET_API_BASE = shiprocket.url
-  process.env.RAZORPAY_API_BASE = razorpay.url
+  process.env.CASHFREE_API_BASE = cashfree.url
 })
 afterAll(async () => {
   await shiprocket.close()
-  await razorpay.close()
+  await cashfree.close()
 })
 
 // A tiny valid JPEG (just the parts the upload check reads)
@@ -115,7 +115,7 @@ medusaIntegrationTestRunner({
       const awb = approved.data.return_request.pickup_awb
       expect(awb).toMatch(/^RAWB/)
       const booked = [...shiprocket.state.orders.values()].find((o: any) => o.awb === awb)
-      expect(booked.input).toMatchObject({ pickup_pincode: "431203", shipping_pincode: "431203", payment_method: "PREPAID", sub_total: Number(item.total) })
+      expect(booked.input).toMatchObject({ pickup_pincode: "431203", shipping_pincode: "431001", payment_method: "PREPAID", sub_total: Number(item.total) })
 
       await api.post("/hooks/delivery-updates", { awb, current_status: "PICKED UP" }, { headers: { "x-api-key": "hook-token" } })
       expect((await returnsOf(order.id, customer)).requests[0].status).toBe("picked_up")
@@ -130,15 +130,16 @@ medusaIntegrationTestRunner({
       expect(refunded.data.return_request.refund_reference).toContain("UPI ref 123456")
     })
 
-    it("online return: refunded through Razorpay when received", async () => {
+    it("online return: refunded through Cashfree when received", async () => {
       const ready = await shop.readyCart(shop.expensive)
       const { data } = await api.post("/store/payment-collections", { cart_id: ready.cartId }, { headers: ready.customer })
       const { data: withSession } = await api.post(
         `/store/payment-collections/${data.payment_collection.id}/payment-sessions`,
-        { provider_id: "pp_razorpay_razorpay" },
+        { provider_id: "pp_cashfree_cashfree" },
         { headers: ready.customer }
       )
-      const payment = razorpay.state.pay(withSession.payment_collection.payment_sessions[0].data.razorpay_order_id)
+      const cfOrderId = withSession.payment_collection.payment_sessions[0].data.cashfree_order_id
+      cashfree.state.pay(cfOrderId)
       const { order } = await shop.complete(ready.cartId, ready.customer)
       await shipOrder(api, getContainer, order.id, true)
 
@@ -152,7 +153,9 @@ medusaIntegrationTestRunner({
       await api.post(`/admin/return-requests/${id}/approve`, {}, { headers: admin })
       const received = await api.post(`/admin/return-requests/${id}/receive`, {}, { headers: admin })
       expect(received.data.return_request.status).toBe("refunded")
-      expect(razorpay.state.refunds).toContainEqual({ payment_id: payment.id, amount: Math.round(Number(item.total) * 100) })
+      expect(cashfree.state.refunds).toContainEqual(
+        expect.objectContaining({ order_id: cfOrderId, refund_amount: Number(item.total) })
+      )
     })
 
     it("exchange: new size held on approval, old size back in stock, new parcel booked prepaid", async () => {
