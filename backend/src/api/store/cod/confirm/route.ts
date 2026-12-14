@@ -5,7 +5,7 @@ import { codToken } from "../../../../lib/cod"
 import { checkCode } from "../../../../lib/login-code"
 import { otpConfig } from "../../../../lib/otp-config"
 import { COD_PROVIDER_ID } from "../../../../lib/payment-ids"
-import { toPaise } from "../../../../modules/razorpay/service"
+import { toPaise } from "../../../../modules/cashfree/service"
 import { checkCodCart } from "../helpers"
 
 export type CodConfirmBody = { cart_id: string; code?: string }

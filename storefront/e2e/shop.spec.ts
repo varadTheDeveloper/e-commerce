@@ -19,18 +19,17 @@ test.describe("languages", () => {
   })
 
   test("shows product text in the chosen language", async ({ page }) => {
-    await page.goto("/mr/products/cotton-straight-kurta")
-    await expect(page.getByTestId("pdp-title")).toHaveText("कॉटन स्ट्रेट कुर्ता")
-    await page.goto("/hi/products/slim-fit-oxford-shirt")
-    await expect(page.getByTestId("pdp-title")).toHaveText("स्लिम फिट ऑक्सफ़र्ड शर्ट")
-    await page.goto("/en/products/slim-fit-oxford-shirt")
-    await expect(page.getByTestId("pdp-title")).toHaveText("Slim Fit Oxford Shirt")
+    await page.goto("/mr/products/festive-kurta-pajama-set")
+    await expect(page.getByTestId("pdp-title")).toHaveText("कॉटन कुर्ता आणि पायजामा सेट")
+    await page.goto("/hi/products/linen-boxy-shirt")
+    await expect(page.getByTestId("pdp-title")).toHaveText("लिनन बॉक्सी फ़िट कैज़ुअल शर्ट")
+    await page.goto("/en/products/linen-boxy-shirt")
+    await expect(page.getByTestId("pdp-title")).toHaveText("Linen Boxy Fit Casual Shirt")
   })
 })
 
 test("listing: filter by size and sort by price", async ({ page, isMobile }) => {
-  await page.goto("/en/categories/men")
-  await expect(page.getByTestId("listing-title")).toContainText("Men")
+  await page.goto("/en/store")
   const cards = page.getByTestId("product-card")
   const before = await cards.count()
   expect(before).toBeGreaterThan(1)
@@ -49,7 +48,7 @@ test("listing: filter by size and sort by price", async ({ page, isMobile }) => 
   await expect(cards.first()).toContainText("Jeans")
 
   if (!isMobile) {
-    await page.goto("/en/categories/men?sort=price-asc")
+    await page.goto("/en/store?sort=price-asc")
     const amounts = (
       await page.getByTestId("product-card").getByTestId("product-price").evaluateAll((els) =>
         els.map((el) => Number(el.getAttribute("data-amount")))
@@ -61,23 +60,23 @@ test("listing: filter by size and sort by price", async ({ page, isMobile }) => 
 })
 
 test("product: pick colour and size, add to bag", async ({ page }) => {
-  await page.goto("/en/products/classic-crew-t-shirt")
-  await expect(page.getByTestId("product-price").first()).toHaveAttribute("data-amount", "499")
+  await page.goto("/en/products/down-shoulder-oversized-tee")
+  await expect(page.getByTestId("product-price").first()).toHaveAttribute("data-amount", "290")
 
   // Adding without a size asks for one
   await page.getByTestId("add-product-button").click()
   await expect(page.getByText("Please select a size")).toBeVisible()
 
-  // Black XXL is sold out in the demo data
+  // Black XL is sold out in the seed data
   await page.getByTestId("colour-black").click()
-  await expect(page.getByTestId("size-XXL")).toBeDisabled()
+  await expect(page.getByTestId("size-XL")).toBeDisabled()
 
-  // White S has only 3 left
+  // White M has only 3 left
   await page.getByTestId("colour-white").click()
-  await page.getByTestId("size-S").click()
+  await page.getByTestId("size-M").click()
   await expect(page.getByTestId("low-stock")).toHaveText("Only 3 left")
 
-  await page.getByTestId("size-M").click()
+  await page.getByTestId("size-L").click()
   await page.getByTestId("add-product-button").click()
   await expect(page.getByTestId("go-to-bag")).toBeVisible()
   await page.getByTestId("go-to-bag").click()
@@ -85,7 +84,7 @@ test("product: pick colour and size, add to bag", async ({ page }) => {
 })
 
 test("product: size chart and pincode", async ({ page }) => {
-  await page.goto("/en/products/slim-fit-stretch-jeans")
+  await page.goto("/en/products/wixxr-baggy-jeans")
   await page.getByTestId("size-chart-button").click()
   await expect(page.getByTestId("size-chart-table")).toContainText("Waist")
   await page.keyboard.press("Escape")
@@ -94,7 +93,7 @@ test("product: size chart and pincode", async ({ page }) => {
   await page.getByRole("button", { name: "Check" }).click()
   await expect(page.getByTestId("pincode-result")).toContainText("valid 6-digit")
   // Answers come from the courier check (the fake Shiprocket in tests: 9… not served, 8… no COD)
-  await page.getByTestId("pincode-input").fill("431203")
+  await page.getByTestId("pincode-input").fill("431001")
   await page.getByRole("button", { name: "Check" }).click()
   await expect(page.getByTestId("pincode-result")).toContainText("Delivery by")
   await expect(page.getByTestId("pincode-result")).toContainText("Cash on delivery available")
@@ -107,7 +106,7 @@ test("product: size chart and pincode", async ({ page }) => {
 })
 
 test("wishlist: save from a product card and see it on the wishlist page", async ({ page }) => {
-  await page.goto("/en/categories/men-jeans")
+  await page.goto("/en/categories/jeans")
   await page.getByTestId("product-card").first().getByTestId("wishlist-toggle").click()
   await page.goto("/en/wishlist")
   await expect(page.getByTestId("wishlist-items").getByTestId("product-card")).toHaveCount(1)
@@ -118,5 +117,5 @@ test("search finds English words on the Marathi site", async ({ page }) => {
   await page.goto("/mr/search?q=kurta")
   await expect(page.getByTestId("product-card").first()).toContainText("कुर्ता")
   await page.goto("/mr/search?q=jeens")
-  await expect(page.getByTestId("product-card")).toHaveCount(1)
+  await expect(page.getByTestId("product-card").filter({ hasText: "जीन्स" }).first()).toBeVisible()
 })

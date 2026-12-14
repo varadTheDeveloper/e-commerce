@@ -50,7 +50,7 @@ test("returns: return a cash-on-delivery order, refund to UPI", async ({ page },
   const request = page.getByTestId("return-request")
   await expect(request).toHaveAttribute("data-status", "requested")
   await expect(request).toContainText("Return of 1 item(s)")
-  await expect(request).toContainText("Refund: ₹899")
+  await expect(request).toContainText("Refund: ₹549")
   // The only item is in the request now
   await expect(page.getByTestId("start-return")).toHaveCount(0)
 
@@ -74,10 +74,10 @@ test("returns: exchange for another size, photo for a damaged item", async ({ pa
   await page.getByTestId("type-exchange").check()
   await page.getByTestId("return-item-check").check()
   await page.getByTestId("return-reason").selectOption("damaged")
-  // L was ordered: the other sizes of the same colour are offered
+  // 40 was ordered: the other sizes of the same colour are offered
   const size = page.getByTestId("return-size")
-  await expect(size.locator("option")).toHaveText(["—", "S", "M", "XL", "XXL"])
-  await size.selectOption({ label: "M" })
+  await expect(size.locator("option")).toHaveText(["—", "36", "38", "42"])
+  await size.selectOption({ label: "38" })
   // No refund account for an exchange
   await expect(page.getByTestId("refund-upi")).toHaveCount(0)
 

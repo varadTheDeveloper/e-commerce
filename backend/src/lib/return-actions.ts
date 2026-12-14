@@ -8,7 +8,7 @@ import { RETURNS_MODULE } from "../modules/returns"
 import { SHIPPING_PROVIDER_ID } from "../modules/shiprocket/ids"
 import { notifyReturn } from "../notifications/returns"
 import { receiveMedusaReturn, startMedusaExchange, startMedusaReturn } from "./medusa-returns"
-import { RAZORPAY_PROVIDER_ID } from "./payment-ids"
+import { CASHFREE_PROVIDER_ID, RAZORPAY_PROVIDER_ID } from "./payment-ids"
 import { maskRefundDetails, RequestItem } from "./returns"
 import { shiprocketFromEnv } from "./shiprocket"
 
@@ -201,7 +201,7 @@ export async function receiveRequest(scope: MedusaContainer, id: string) {
       const order = await orderFor(scope, request.order_id)
       const payment = (order.payment_collections ?? [])
         .flatMap((c: any) => c.payments ?? [])
-        .find((p: any) => p.provider_id === RAZORPAY_PROVIDER_ID && p.captured_at)
+        .find((p: any) => (p.provider_id === CASHFREE_PROVIDER_ID || p.provider_id === RAZORPAY_PROVIDER_ID) && p.captured_at)
       if (!payment) throw new MedusaError(MedusaError.Types.NOT_FOUND, "No online payment to refund")
       await refundPaymentWorkflow(scope).run({ input: { payment_id: payment.id, amount: Number(request.refund_amount) } })
       status = "refunded"

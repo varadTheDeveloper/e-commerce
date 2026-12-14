@@ -29,6 +29,15 @@ export const SIZE_CHARTS: Record<string, SizeChart> = {
       { size: "36", values: [36, 44, 32] },
     ],
   },
+  "men-kurta": {
+    columns: ["chest", "length", "shoulder"],
+    rows: [
+      { size: "36", values: [38, 39, 17] },
+      { size: "38", values: [40, 40, 17.5] },
+      { size: "40", values: [42, 41, 18] },
+      { size: "42", values: [44, 42, 18.5] },
+    ],
+  },
   "women-top": {
     columns: ["chest", "waist", "hip"],
     rows: [

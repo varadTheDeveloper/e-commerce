@@ -17,8 +17,9 @@ test("legal pages: all pages in every language, details filled in", async ({ pag
     }
   }
   await page.goto("/en/grievance")
-  await expect(page.getByTestId("policy-draft")).toContainText("Draft for testing")
+  await expect(page.getByTestId("policy-draft")).toHaveCount(0)
   await expect(page.getByTestId("policy-grievance")).toContainText("within 48 hours")
+  await expect(page.getByTestId("policy-grievance")).toContainText("Mahesh Jandhe")
   await page.goto("/en/shipping")
   await expect(page.getByTestId("policy-shipping")).toContainText("₹999")
 })
@@ -29,8 +30,8 @@ test("legal pages: linked from the footer and the product page", async ({ page }
   await expect(page).toHaveURL(/\/en\/privacy$/)
   await expect(page.locator("h1")).toHaveText("Privacy policy")
 
-  await page.goto("/mr/products/cotton-straight-kurta")
-  await page.getByText("रिटर्न आणि बदल").first().click()
+  await page.goto("/mr/products/festive-kurta-pajama-set")
+  await page.getByText("एक्सचेंज आणि रिटर्न").first().click()
   await page.getByTestId("returns-policy-link").click()
   await expect(page).toHaveURL(/\/mr\/returns-policy$/)
   await expect(page.locator("h1")).toHaveText("रिटर्न आणि बदल धोरण")

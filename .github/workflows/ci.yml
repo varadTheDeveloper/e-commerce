@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:
@@ -77,16 +77,16 @@ jobs:
       - name: Start backend
         working-directory: backend
         env:
-          RAZORPAY_KEY_ID: rzp_test_fake
-          RAZORPAY_KEY_SECRET: fake-secret
-          RAZORPAY_WEBHOOK_SECRET: ci-webhook-secret
-          RAZORPAY_API_BASE: http://127.0.0.1:9911
+          CASHFREE_APP_ID: cf_test_fake
+          CASHFREE_SECRET_KEY: fake-secret
+          CASHFREE_ENV: sandbox
+          CASHFREE_API_BASE: http://127.0.0.1:9911
           SHIPROCKET_EMAIL: api@example.com
           SHIPROCKET_PASSWORD: fake-password
           SHIPROCKET_WEBHOOK_TOKEN: ci-hook-token
           SHIPROCKET_API_BASE: http://127.0.0.1:9912
         run: |
-          nohup node integration-tests/fake-razorpay.js > ../fake-razorpay.log 2>&1 &
+          nohup node integration-tests/fake-cashfree.js > ../fake-cashfree.log 2>&1 &
           nohup node integration-tests/fake-shiprocket.js > ../fake-shiprocket.log 2>&1 &
           nohup yarn dev > ../backend.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:9000/health && exit 0; sleep 2; done

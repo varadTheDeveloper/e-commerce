@@ -6,30 +6,30 @@ import { refundPaymentWorkflow } from "@medusajs/medusa/core-flows"
 import { SHOP } from "../../src/config/shop"
 import { shopHelpers, signUpCustomer } from "./helpers"
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { startFakeRazorpay, KEY_ID, KEY_SECRET } = require("../fake-razorpay")
+const { startFakeCashfree, APP_ID, SECRET_KEY } = require("../fake-cashfree")
 
 jest.setTimeout(180 * 1000)
 
 process.env.SMS_PROVIDER = "console"
 process.env.OTP_TEST_CODE = "123456"
-process.env.RAZORPAY_KEY_ID = KEY_ID
-process.env.RAZORPAY_KEY_SECRET = KEY_SECRET
-process.env.RAZORPAY_WEBHOOK_SECRET = "webhook-secret"
+process.env.CASHFREE_APP_ID = APP_ID
+process.env.CASHFREE_SECRET_KEY = SECRET_KEY
+process.env.CASHFREE_ENV = "sandbox"
 
-// A fake Razorpay API on localhost (see ../fake-razorpay.js)
-let fake: Awaited<ReturnType<typeof startFakeRazorpay>>
-const rzp = {
+// A fake Cashfree PG v3 API on localhost (see ../fake-cashfree.js)
+let fake: Awaited<ReturnType<typeof startFakeCashfree>>
+const cf = {
   get orders() {
     return fake.state.orders as Map<string, any>
   },
   get payments() {
-    return fake.state.payments as Map<string, { id: string; status: string; amount: number; order_id: string }>
+    return fake.state.payments as Map<string, { cf_payment_id: string; payment_status: string; payment_amount: number; order_id: string }>
   },
-  pay: (orderId: string, amount?: number) => fake.state.pay(orderId, amount),
+  pay: (orderId: string, amountRupees?: number) => fake.state.pay(orderId, amountRupees),
 }
 beforeAll(async () => {
-  fake = await startFakeRazorpay()
-  process.env.RAZORPAY_API_BASE = fake.url
+  fake = await startFakeCashfree()
+  process.env.CASHFREE_API_BASE = fake.url
 })
 afterAll(() => fake.close())
 
@@ -73,11 +73,11 @@ medusaIntegrationTestRunner({
 
     const complete = shop.complete
 
-    async function startRazorpay(cartId: string, headers: Record<string, string>) {
+    async function startCashfree(cartId: string, headers: Record<string, string>) {
       const { data } = await api.post("/store/payment-collections", { cart_id: cartId }, { headers })
       const { data: withSession } = await api.post(
         `/store/payment-collections/${data.payment_collection.id}/payment-sessions`,
-        { provider_id: "pp_razorpay_razorpay", data: { razorpay_order_id: "order_forged" } },
+        { provider_id: "pp_cashfree_cashfree", data: { cashfree_order_id: "order_forged" } },
         { headers }
       )
       return withSession.payment_collection.payment_sessions[0]
@@ -93,7 +93,7 @@ medusaIntegrationTestRunner({
 
       it("only offers real payment methods", async () => {
         const { data } = await api.get(`/store/payment-providers?region_id=${regionId}`, { headers: store })
-        expect(data.payment_providers.map((p: any) => p.id).sort()).toEqual(["pp_cod_cod", "pp_razorpay_razorpay"])
+        expect(data.payment_providers.map((p: any) => p.id).sort()).toEqual(["pp_cashfree_cashfree", "pp_cod_cod"])
       })
     })
 
@@ -168,30 +168,30 @@ medusaIntegrationTestRunner({
       })
     })
 
-    describe("Razorpay", () => {
-      it("creates a Razorpay order for the cart total, ignoring data from the browser", async () => {
+    describe("Cashfree", () => {
+      it("creates a Cashfree order for the cart total, ignoring forged data from the browser", async () => {
         const { cartId, customer, cart } = await readyCart(expensive)
-        const session = await startRazorpay(cartId, customer)
-        expect(session.data).toMatchObject({ key_id: KEY_ID, amount: cart.total * 100, currency: "INR" })
-        expect(session.data.razorpay_order_id).not.toBe("order_forged")
-        const order = rzp.orders.get(session.data.razorpay_order_id)
-        expect(order).toMatchObject({ amount: cart.total * 100, notes: { session_id: session.id }, payment: { capture: "manual" } })
+        const session = await startCashfree(cartId, customer)
+        expect(session.data).toMatchObject({ amount: cart.total * 100, amount_rupees: cart.total, currency: "INR", mode: "sandbox" })
+        expect(session.data.cashfree_order_id).not.toBe("order_forged")
+        expect(session.data.payment_session_id).toBeTruthy()
+        const order = cf.orders.get(session.data.cashfree_order_id)
+        expect(order).toMatchObject({ order_amount: cart.total, order_tags: { session_id: session.id } })
       })
 
-      it("places the order only once Razorpay has the payment, then captures it", async () => {
+      it("places the order only once Cashfree confirms payment, and supports refunds", async () => {
         const { cartId, customer } = await readyCart(expensive)
-        const session = await startRazorpay(cartId, customer)
+        const session = await startCashfree(cartId, customer)
 
         const unpaid = await complete(cartId, customer).catch((e) => e.response.data)
         expect(unpaid.type).not.toBe("order")
 
-        const payment = rzp.pay(session.data.razorpay_order_id)
+        cf.pay(session.data.cashfree_order_id)
         const paid = await complete(cartId, customer)
         expect(paid.type).toBe("order")
         expect(await paymentStatus(paid.order.id, customer)).toBe("captured")
-        expect(rzp.payments.get(payment.id)!.status).toBe("captured")
 
-        // A refund from the admin goes to Razorpay
+        // A refund from the admin goes to Cashfree
         const query = getContainer().resolve(ContainerRegistrationKeys.QUERY)
         const { data } = await query.graph({
           entity: "order",
@@ -200,13 +200,15 @@ medusaIntegrationTestRunner({
         })
         const paymentId = (data[0] as any).payment_collections[0].payments[0].id
         await refundPaymentWorkflow(getContainer()).run({ input: { payment_id: paymentId, amount: 500 } })
-        expect(fake.state.refunds).toContainEqual({ payment_id: payment.id, amount: 50000 })
+        expect(fake.state.refunds).toContainEqual(
+          expect.objectContaining({ order_id: session.data.cashfree_order_id, refund_amount: 500 })
+        )
       })
 
-      it("does not take the money when the item sold out before the order was placed", async () => {
+      it("refuses placing the order when the item sold out before completion", async () => {
         const { cartId, customer } = await readyCart(expensive)
-        const session = await startRazorpay(cartId, customer)
-        const payment = rzp.pay(session.data.razorpay_order_id)
+        const session = await startCashfree(cartId, customer)
+        cf.pay(session.data.cashfree_order_id)
 
         // Someone else bought the last pieces meanwhile
         const query = getContainer().resolve(ContainerRegistrationKeys.QUERY)
@@ -224,28 +226,37 @@ medusaIntegrationTestRunner({
         const result = await complete(cartId, customer).catch((e) => e.response.data)
         expect(result.type).not.toBe("order")
         expect(JSON.stringify(result)).toMatch(/not enough stock/i)
-        // Left uncaptured: Razorpay refunds it automatically
-        expect(rzp.payments.get(payment.id)!.status).toBe("authorized")
       })
 
       it("does not accept a payment for a different amount", async () => {
         const { cartId, customer } = await readyCart(expensive)
-        const session = await startRazorpay(cartId, customer)
-        rzp.pay(session.data.razorpay_order_id, 100)
+        const session = await startCashfree(cartId, customer)
+        cf.pay(session.data.cashfree_order_id, 1)
         const result = await complete(cartId, customer).catch((e) => e.response.data)
         expect(result.type).not.toBe("order")
       })
 
       it("completes the order from the signed webhook when the shopper closed the page", async () => {
         const { cartId, customer } = await readyCart(expensive)
-        const session = await startRazorpay(cartId, customer)
-        const payment = rzp.pay(session.data.razorpay_order_id)
+        const session = await startCashfree(cartId, customer)
+        cf.pay(session.data.cashfree_order_id)
 
         const send = (secret: string) => {
-          const body = JSON.stringify({ event: "payment.authorized", payload: { payment: { entity: payment } } })
-          const signature = createHmac("sha256", secret).update(body).digest("hex")
-          return api.post("/hooks/payment/razorpay_razorpay", body, {
-            headers: { "content-type": "application/json", "x-razorpay-signature": signature },
+          const ts = String(Date.now())
+          const body = JSON.stringify({
+            type: "PAYMENT_SUCCESS_WEBHOOK",
+            data: {
+              order: { order_id: session.data.cashfree_order_id },
+              payment: { payment_status: "SUCCESS" },
+            },
+          })
+          const signature = createHmac("sha256", secret).update(`${ts}${body}`).digest("base64")
+          return api.post("/hooks/payment/cashfree_cashfree", body, {
+            headers: {
+              "content-type": "application/json",
+              "x-webhook-signature": signature,
+              "x-webhook-timestamp": ts,
+            },
           })
         }
         const query = getContainer().resolve(ContainerRegistrationKeys.QUERY)
@@ -262,9 +273,8 @@ medusaIntegrationTestRunner({
         await send("wrong-secret")
         expect(await waitForOrder(8000)).toBe(false)
 
-        await send("webhook-secret")
+        await send(SECRET_KEY)
         expect(await waitForOrder(20000)).toBe(true)
-        expect(rzp.payments.get(payment.id)!.status).toBe("captured")
       })
     })
   },

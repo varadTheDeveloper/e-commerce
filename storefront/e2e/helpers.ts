@@ -9,9 +9,9 @@ export function newPhone() {
 }
 
 export async function addKurta(page: Page, quantity = 1) {
-  await page.goto("/en/products/cotton-straight-kurta")
+  await page.goto("/en/products/festive-kurta-pajama-set")
   await page.getByTestId("colour-maroon").click()
-  await page.getByTestId("size-L").click()
+  await page.getByTestId("size-40").click()
   await page.getByTestId("add-product-button").click()
   await expect(page.getByTestId("go-to-bag")).toBeVisible()
   if (quantity > 1) {

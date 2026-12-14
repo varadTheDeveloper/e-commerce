@@ -21,7 +21,7 @@ import {
 } from "@medusajs/framework/types"
 import { AbstractPaymentProvider, MedusaError, PaymentActions, PaymentSessionStatus } from "@medusajs/framework/utils"
 import { codTokenValid } from "../../lib/cod"
-import { toPaise } from "../razorpay/service"
+import { toPaise } from "../cashfree/service"
 
 type Options = {
   /** Server secret that signs confirmed sessions (OTP_SECRET) */

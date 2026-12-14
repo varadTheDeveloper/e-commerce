@@ -40,7 +40,7 @@ import {
 import DEMO_PHOTOS from "./data/demo-photos.json";
 import { SHOP } from "../config/shop";
 import { SELLER } from "../config/seller";
-import { COD_PROVIDER_ID, RAZORPAY_PROVIDER_ID } from "../lib/payment-ids";
+import { CASHFREE_PROVIDER_ID, COD_PROVIDER_ID } from "../lib/payment-ids";
 import { SHIPPING_PROVIDER_ID } from "../modules/shiprocket/ids";
 
 const updateStoreCurrencies = createWorkflow(
@@ -134,7 +134,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           currency_code: "inr",
           countries,
           // Only real payment methods: never "pp_system_default", which accepts every order unpaid
-          payment_providers: [RAZORPAY_PROVIDER_ID, COD_PROVIDER_ID],
+          payment_providers: [CASHFREE_PROVIDER_ID, COD_PROVIDER_ID],
         },
       ],
     },
@@ -158,11 +158,13 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       locations: [
         {
-          name: "Main Warehouse",
+          name: "Brother Men's Hub — Pundlik Nagar",
           address: {
-            city: "Jalna",
+            city: SELLER.warehouse.city,
             country_code: "IN",
-            address_1: "",
+            address_1: SELLER.warehouse.address,
+            postal_code: SELLER.warehouse.pincode,
+            province: SELLER.warehouse.state,
           },
         },
       ],

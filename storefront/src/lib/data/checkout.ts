@@ -6,9 +6,9 @@ import { updateTag } from "next/cache"
 import { getAuthHeaders, getCacheTag, getCartId, removeCartId } from "./cookies"
 import { retrieveCart } from "./cart"
 import { retrieveCustomer } from "./customer"
-import { CHECKOUT_CART_FIELDS, RAZORPAY_PROVIDER_ID } from "@lib/util/checkout"
+import { CASHFREE_PROVIDER_ID, CHECKOUT_CART_FIELDS } from "@lib/util/checkout"
 
-// Checkout: delivery address, then Razorpay or cash on delivery, then the order.
+// Checkout: delivery address, then Cashfree Payments or cash on delivery, then the order.
 // Every action re-reads the cart on the server; errors come back as codes that
 // the page shows in the visitor's language.
 
@@ -132,29 +132,45 @@ async function readyCart(): Promise<{ ok: true; cart: HttpTypes.StoreCart } | Fa
 }
 
 /**
- * Prepares an online payment: checks stock and creates the Razorpay order on
- * the server. Returns what Razorpay Checkout needs in the browser.
+ * Prepares an online payment: checks stock and creates the Cashfree order on
+ * the server. Returns the payment_session_id and mode for Cashfree JS SDK v3.
  */
 export async function startOnlinePayment(): Promise<
-  { ok: true; keyId: string; orderId: string; amount: number; phone?: string; name?: string; email?: string } | Fail
+  { ok: true; paymentSessionId: string; orderId: string; mode: "sandbox" | "production"; amount: number } | Fail
 > {
   const ready = await readyCart()
   if (!ready.ok) return ready
   try {
-    const res = await sdk.store.payment.initiatePaymentSession(ready.cart, { provider_id: RAZORPAY_PROVIDER_ID }, {}, await getAuthHeaders())
-    await refreshCart()
-    const session = res.payment_collection?.payment_sessions?.find((s) => s.provider_id === RAZORPAY_PROVIDER_ID)
-    const data = (session?.data ?? {}) as { key_id?: string; razorpay_order_id?: string; amount?: number }
-    if (!data.key_id || !data.razorpay_order_id || !data.amount) return { ok: false, error: "payment_unavailable" }
     const customer = await retrieveCustomer()
+    const res = await sdk.store.payment.initiatePaymentSession(
+      ready.cart,
+      {
+        provider_id: CASHFREE_PROVIDER_ID,
+        data: {
+          customer_id: customer?.id,
+          customer_phone: ready.cart.shipping_address?.phone ?? customer?.phone ?? undefined,
+          customer_email: customer?.email ?? undefined,
+          customer_name: ready.cart.shipping_address?.first_name ?? customer?.first_name ?? undefined,
+        },
+      },
+      {},
+      await getAuthHeaders()
+    )
+    await refreshCart()
+    const session = res.payment_collection?.payment_sessions?.find((s) => s.provider_id === CASHFREE_PROVIDER_ID)
+    const data = (session?.data ?? {}) as {
+      payment_session_id?: string
+      cashfree_order_id?: string
+      mode?: "sandbox" | "production"
+      amount?: number
+    }
+    if (!data.payment_session_id || !data.cashfree_order_id || !data.amount) return { ok: false, error: "payment_unavailable" }
     return {
       ok: true,
-      keyId: data.key_id,
-      orderId: data.razorpay_order_id,
+      paymentSessionId: data.payment_session_id,
+      orderId: data.cashfree_order_id,
+      mode: data.mode === "production" ? "production" : "sandbox",
       amount: data.amount,
-      phone: ready.cart.shipping_address?.phone ?? customer?.phone ?? undefined,
-      name: ready.cart.shipping_address?.first_name ?? undefined,
-      email: customer?.email ?? undefined,
     }
   } catch (e) {
     const failed = errorFrom(e)
@@ -194,7 +210,7 @@ export async function confirmCodAndPlaceOrder(code?: string): Promise<{ ok: true
   return placeOrder("cod")
 }
 
-/** Completes the cart. For online payments the server checks with Razorpay first. */
+/** Completes the cart. For online payments the server verifies payment directly with Cashfree first. */
 export async function placeOrder(kind: "online" | "cod" = "online"): Promise<{ ok: true; orderId: string } | Fail> {
   const cartId = await getCartId()
   if (!cartId) return { ok: false, error: "not_ready" }

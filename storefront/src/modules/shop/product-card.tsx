@@ -69,6 +69,11 @@ export default function ProductCard({
               {badge}
             </span>
           )}
+          {price && price.discountPercent > 0 && inStock && (
+            <span className="absolute bottom-2 left-2 bg-brand-700 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white">
+              {price.discountPercent}% OFF
+            </span>
+          )}
           {!inStock && (
             <span className="absolute inset-x-0 bottom-0 bg-white/90 py-2 text-center text-xs font-medium text-muted">
               {t.product.outOfStock}

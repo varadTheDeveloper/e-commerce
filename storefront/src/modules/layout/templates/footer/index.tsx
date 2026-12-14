@@ -1,4 +1,5 @@
 import { BRAND } from "@config/brand"
+import { SELLER } from "@config/seller"
 import { Dictionary, format } from "@lib/i18n"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { NavCategory } from "../../components/header/mobile-menu"
@@ -28,8 +29,27 @@ export default function Footer({
     <footer className="mt-20 bg-ink pb-20 text-white small:pb-0">
       <div className="content-container grid grid-cols-2 gap-10 py-14 small:grid-cols-4">
         <div className="col-span-2 small:col-span-1">
-          <p className="font-heading text-2xl uppercase tracking-[0.22em]">{BRAND.name}</p>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t.footer.about}</p>
+          <p className="font-heading text-2xl uppercase tracking-[0.16em]">{BRAND.name}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">{t.footer.about}</p>
+          <div className="mt-4 space-y-1 text-xs leading-relaxed text-white/60">
+            <p className="font-medium text-white/80">{SELLER.legalName}</p>
+            <p>GSTIN: {SELLER.gstin}</p>
+            <p>{SELLER.storeAddress}</p>
+            <p>
+              <a href={`tel:${SELLER.phone.replace(/\s+/g, "")}`} className="hover:text-white">
+                {SELLER.phone}
+              </a>
+              {" · "}
+              <a href={`mailto:${SELLER.email}`} className="hover:text-white">
+                {SELLER.email}
+              </a>
+            </p>
+            <p className="pt-1">
+              <a href={BRAND.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-white/80 underline underline-offset-4 hover:text-white">
+                Instagram {BRAND.instagramHandle}
+              </a>
+            </p>
+          </div>
         </div>
         <FooterList title={t.footer.shop} links={categories.map((c) => ({ href: `/categories/${c.handle}`, label: c.name }))} />
         <FooterList title={t.footer.help} links={help} />
@@ -37,7 +57,9 @@ export default function Footer({
       </div>
       <div className="border-t border-white/15">
         <div className="content-container flex flex-col gap-2 py-5 text-xs text-white/60 small:flex-row small:justify-between">
-          <p>{format(t.footer.rights, { year: new Date().getFullYear(), brand: BRAND.name })}</p>
+          <p>
+            {format(t.footer.rights, { year: new Date().getFullYear(), brand: BRAND.name })} · {SELLER.tradeName}
+          </p>
           <span className="flex gap-5">
             <LocalizedClientLink href="/credits" className="hover:text-white">
               {t.credits.title}
